@@ -5,20 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AUSPEX // Taktisches Display</title>
   <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
     body {
       margin: 0;
+      padding: 0;
       background-color: #030803;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
+      font-family: monospace;
     }
 
-        .screen {
+    .screen {
       position: relative;
-      width: 92vw;
-      height: 92vh;
+      width: 94vw;
+      height: 94vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -28,74 +36,148 @@
         0 0 35px rgba(0, 255, 65, 0.2),
         inset 0 0 40px rgba(0, 0, 0, 0.8);
       overflow: hidden;
-      background: #001a00;
+      background: #020502;
+      cursor: grab;
     }
 
-    /* Bild füllt jetzt den gesamten Monitor-Rahmen aus, ohne verzerrt zu werden */
+    .screen:active {
+      cursor: grabbing;
+    }
+
+    /* Originalfarben + Zoom-Vorbereitung */
     .screen img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: contain;
-      filter: sepia(100%) hue-rotate(75deg) saturate(180%) brightness(90%) contrast(115%);
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
       animation: flicker 0.15s infinite;
     }
 
-
-    /* Feine CRT-Monitor-Linien + Vignette */
+    /* Dezente CRT-Monitor-Linien + Vignette */
     .crt-overlay {
       position: absolute;
       inset: 0;
       background: 
-        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
-        radial-gradient(circle, transparent 60%, rgba(0, 15, 0, 0.75) 100%);
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+        radial-gradient(circle, transparent 65%, rgba(0, 15, 0, 0.65) 100%);
       background-size: 100% 4px, 100% 100%;
       pointer-events: none;
       z-index: 2;
     }
 
-    /* Unregelmäßiger grüner Scanbalken (von unten nach oben mit Pause) */
+    /* Grüner Scanbalken mit langem Schleier dahinter (fährt von unten nach oben) */
     .scanline {
       position: absolute;
       left: 0;
       width: 100%;
-      height: 18px;
+      height: 140px;
       background: linear-gradient(
-        to top,
-        transparent,
-        rgba(50, 255, 100, 0.65),
-        rgba(180, 255, 180, 0.9),
-        transparent
+        to bottom,
+        transparent 0%,
+        rgba(180, 255, 190, 0.9) 3%,
+        rgba(0, 255, 65, 0.55) 8%,
+        rgba(0, 255, 65, 0.18) 35%,
+        transparent 100%
       );
-      box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
       opacity: 0;
       animation: scanIrregular 11s ease-in-out infinite;
       pointer-events: none;
       z-index: 3;
     }
 
-    /* Fährt in den ersten 25% der Zeit von unten nach oben, wartet dann */
+    /* Kleiner Hinweis unten rechts */
+    .hud-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 14px;
+      color: rgba(0, 255, 65, 0.5);
+      font-size: 12px;
+      letter-spacing: 1px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
     @keyframes scanIrregular {
       0%   { top: 105%; opacity: 0; }
       3%   { opacity: 1; }
-      25%  { top: -8%; opacity: 1; }
-      28%  { top: -10%; opacity: 0; }
-      100% { top: -10%; opacity: 0; }
+      26%  { top: -20%; opacity: 1; }
+      30%  { top: -25%; opacity: 0; }
+      100% { top: -25%; opacity: 0; }
     }
 
-    /* Minimales CRT-Bildschirm-Rauschen */
     @keyframes flicker {
-      0%   { opacity: 0.98; }
+      0%   { opacity: 0.985; }
       50%  { opacity: 1; }
-      100% { opacity: 0.97; }
+      100% { opacity: 0.98; }
     }
   </style>
 </head>
 <body>
-  <div class="screen">
-<img src="Warhammer_40K_Campaign_Map.jpg" alt="Taktisches Display">
+  <div class="screen" id="screen">
+    <img id="map" src="Warhammer_40K_Campaign_Map.jpg" alt="Taktisches Display" draggable="false">
     <div class="crt-overlay"></div>
     <div class="scanline"></div>
+    <div class="hud-hint">[MAUSRAD: ZOOM // ZIEHEN: VERSCHIEBEN // DOPPELKLICK: RESET]</div>
   </div>
+
+  <script>
+    const screen = document.getElementById('screen');
+    const map = document.getElementById('map');
+
+    let scale = 1;
+    let posX = 0;
+    let posY = 0;
+    let isDragging = false;
+    let startX, startY;
+
+    function updateTransform() {
+      map.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    // Zoom mit dem Mausrad
+    screen.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomSpeed = 0.15;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale + zoomSpeed, 5); // Max 5x Zoom
+      } else {
+        scale = Math.max(scale - zoomSpeed, 1); // Min 1x (Normalgröße)
+        if (scale === 1) {
+          posX = 0;
+          posY = 0;
+        }
+      }
+      updateTransform();
+    }, { passive: false });
+
+    // Verschieben per Mausklick & Ziehen
+    screen.addEventListener('mousedown', (e) => {
+      if (scale <= 1) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    // Doppelklick setzt Zoom zurück
+    screen.addEventListener('dblclick', () => {
+      scale = 1;
+      posX = 0;
+      posY = 0;
+      updateTransform();
+    });
+  </script>
 </body>
 </html>
