@@ -120,7 +120,8 @@
 </head>
 <body>
   <div class="screen" id="screen">
-    <img id="map" src="Warhammer_40K_Campaign_Map.jpg" alt="Taktisches Display" draggable="false">
+<img id="map" alt="Taktisches Display" draggable="false">
+<script>document.getElementById('map').src = 'Warhammer_40K_Campaign_Map.jpg?v=' + Date.now();</script>
     <div class="crt-overlay"></div>
     <div class="scanline" id="scanline"></div>
     <div class="hud-hint">[MAUSRAD: ZOOM // ZIEHEN: VERSCHIEBEN // DOPPELKLICK: RESET]</div>
