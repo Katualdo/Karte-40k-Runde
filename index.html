@@ -28,7 +28,6 @@
       touch-action: none;
     }
 
-    /* Gemeinsamer Stil für Rahmen (Karte + Seitenpanels) */
     .terminal-box {
       border: 1px solid #144d14;
       border-radius: 4px;
@@ -40,7 +39,6 @@
       position: relative;
     }
 
-    /* Linkes und rechtes Info-Panel */
     .side-panel {
       flex: 1;
       min-width: 150px;
@@ -52,7 +50,7 @@
       font-size: 13px;
       line-height: 1.45;
       overflow-y: auto;
-      touch-action: pan-y; /* Erlaubt Scrollen im Textfeld, falls viel Text drin steht */
+      touch-action: pan-y;
     }
 
     .panel-header {
@@ -85,7 +83,6 @@
       50%, 100% { opacity: 0.25; }
     }
 
-    /* Mittlerer Karten-Bildschirm */
     .screen {
       flex: 3;
       height: 95%;
@@ -168,7 +165,6 @@
       100% { opacity: 0.98; }
     }
 
-    /* Smartphone Querformat: Kompaktere Schrift */
     @media (max-width: 950px) and (orientation: landscape) {
       body { padding: 4px; gap: 6px; }
       .terminal-box { height: 98%; }
@@ -186,7 +182,6 @@
       .hud-hint { font-size: 8px; bottom: 4px; right: 6px; }
     }
 
-    /* Smartphone Hochformat: Panels rutschen ordentlich unter die Karte */
     @media (orientation: portrait) {
       body {
         flex-wrap: wrap;
@@ -212,64 +207,48 @@
 </head>
 <body>
 
-  <!-- ========================================== -->
-  <!-- LINKES INFOPANEL (Texte hier anpassen)     -->
-  <!-- ========================================== -->
   <aside class="terminal-box side-panel">
     <div>
       <div class="panel-header">// SEKTOR-STATUS</div>
-      
       <div class="info-block">
         <span class="info-label">KAMPAGNEN-PHASE:</span>
         ZUG 03 // ESKALATION
       </div>
-
       <div class="info-block">
         <span class="info-label">AKTIVE FRAKTIONEN:</span>
         • Imperium<br>
         • Chaos<br>
         • Xenos-Bedrohung
       </div>
-
       <div class="info-block">
         <span class="info-label">LEITUNG:</span>
         Orbital-Vox <span class="blink">[AKTIV]</span>
       </div>
     </div>
-
     <div style="font-size: 10px; color: rgba(0,255,65,0.4);">
       AUSPEX-OS v40.992
     </div>
   </aside>
 
-  <!-- ========================================== -->
-  <!-- MITTE: DIE KAMPAGNENKARTE                  -->
-  <!-- ========================================== -->
   <main class="terminal-box screen" id="screen">
-    <img id="map" alt="Taktisches Display" draggable="false">
+    <img id="map" src="Warhammer_40K_Campaign_Map.jpg" alt="Taktisches Display" draggable="false">
     <div class="crt-overlay"></div>
     <div class="scanline" id="scanline"></div>
     <div class="hud-hint" id="hud-hint">[MAUSRAD: ZOOM // ZIEHEN: VERSCHIEBEN // DOPPELKLICK: RESET]</div>
   </main>
 
-  <!-- ========================================== -->
-  <!-- RECHTES INFOPANEL (Texte hier anpassen)    -->
-  <!-- ========================================== -->
   <aside class="terminal-box side-panel">
     <div>
       <div class="panel-header">// BEFEHLS-LOG</div>
-
       <div class="info-block">
         <span class="info-label">AKTUELLES ZIEL:</span>
         Sicherung der Makropole Primus & Kontrolle über die Raumhäfen.
       </div>
-
       <div class="info-block">
         <span class="info-label">LETZTE MELDUNG:</span>
         Verstärkung im Nordsektor eingetroffen. Kämpfe dauern an.
       </div>
     </div>
-
     <div style="font-size: 10px; color: rgba(0,255,65,0.4);">
       ++ DER IMPERATOR BESCHÜTZT ++
     </div>
@@ -283,8 +262,7 @@
 
     map.src = 'Warhammer_40K_Campaign_Map.jpg?v=' + Date.now();
 
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    if (isTouch) {
+    if (window.matchMedia('(pointer: coarse)').matches) {
       hudHint.textContent = '[2 FINGER: ZOOM // ZIEHEN: VERSCHIEBEN // DOPPELTIPP: RESET]';
     }
 
@@ -295,38 +273,27 @@
       scanline.classList.remove('active');
       void scanline.offsetWidth;
       scanline.classList.add('active');
-
       const randomSeconds = Math.random() * (maxPause - minPause) + minPause;
-      const totalDelayMs = (randomSeconds + 2.8) * 1000;
-      setTimeout(triggerRandomScan, totalDelayMs);
+      setTimeout(triggerRandomScan, (randomSeconds + 2.8) * 1000);
     }
     setTimeout(triggerRandomScan, 2000);
 
-    let scale = 1;
-    let posX = 0;
-    let posY = 0;
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-    let initialPinchDistance = null;
-    let initialScale = 1;
-    let lastTap = 0;
+    let scale = 1, posX = 0, posY = 0;
+    let isDragging = false, startX = 0, startY = 0;
+    let initialPinchDistance = null, initialScale = 1, lastTap = 0;
 
     function updateTransform() {
       map.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
     }
 
     function resetView() {
-      scale = 1;
-      posX = 0;
-      posY = 0;
+      scale = 1; posX = 0; posY = 0;
       updateTransform();
     }
 
     screen.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const zoomSpeed = 0.15;
-      scale = e.deltaY < 0 ? Math.min(scale + zoomSpeed, 5) : Math.max(scale - zoomSpeed, 1);
+      scale = e.deltaY < 0 ? Math.min(scale + 0.15, 5) : Math.max(scale - 0.15, 1);
       if (scale === 1) { posX = 0; posY = 0; }
       updateTransform();
     }, { passive: false });
@@ -358,12 +325,8 @@
     screen.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         const now = Date.now();
-        if (now - lastTap < 300) {
-          resetView();
-          return;
-        }
+        if (now - lastTap < 300) { resetView(); return; }
         lastTap = now;
-
         if (scale > 1) {
           isDragging = true;
           startX = e.touches[0].clientX - posX;
@@ -378,3 +341,21 @@
 
     screen.addEventListener('touchmove', (e) => {
       e.preventDefault();
+      if (e.touches.length === 1 && isDragging && scale > 1) {
+        posX = e.touches[0].clientX - startX;
+        posY = e.touches[0].clientY - startY;
+        updateTransform();
+      } else if (e.touches.length === 2 && initialPinchDistance) {
+        scale = Math.min(Math.max(initialScale * (getDistance(e.touches) / initialPinchDistance), 1), 5);
+        if (scale === 1) { posX = 0; posY = 0; }
+        updateTransform();
+      }
+    }, { passive: false });
+
+    screen.addEventListener('touchend', () => {
+      isDragging = false;
+      initialPinchDistance = null;
+    });
+  </script>
+</body>
+</html>
