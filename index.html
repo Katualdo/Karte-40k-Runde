@@ -203,6 +203,30 @@
         order: 2;
       }
     }
+        /* Eigene Scroll-Box nur für die Schlachtberichte */
+    .battle-log {
+      max-height: 220px; /* Höhe anpassen, ab wann gescrollt werden soll */
+      overflow-y: auto;
+      padding-right: 6px;
+      margin-top: 4px;
+      touch-action: pan-y;
+    }
+
+    /* Schicker grüner Sci-Fi-Scrollbalken */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020a02;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #144d14;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00ff41;
+    }
+
   </style>
 </head>
 <body>
@@ -225,11 +249,14 @@
         <span class="info-label">LEITUNG:</span>
         Orbital-Vox <span class="blink">[AKTIV]</span>
       </div>
-      <div class="info-block">
-        <span class="info-label">Schlachtberichte:</span>
-        <span style="color: rgba(0, 255, 65, 0.6);">[KEINE GEFECHTSDATEN VERFÜGBAR]</span> <span class="blink" style="color: #ff9900;">WARTE AUF VOX-ÜBERTRAGUNG...</span>
-      </div>
-    </div>
+<div class="info-block">
+  <span class="info-label">SCHLACHTBERICHTE:</span>
+  <div class="battle-log">
+    <!-- Hier kommen deine Schlachtberichte rein -->
+    <span style="color: rgba(0, 255, 65, 0.6);">[KEINE GEFECHTSDATEN VERFÜGBAR]</span> 
+    <span class="blink" style="color: #ff9900;">WARTE AUF VOX-ÜBERTRAGUNG...</span>
+  </div>
+</div>
     <div style="font-size: 10px; color: rgba(0,255,65,0.4);">
       AUSPEX-OS v40.992
     </div>
@@ -303,6 +330,7 @@
       "++ ZWEIFEL IST DER ANFANG DER KETZEREI ++",
       "++ FÜR DEN THRON VON TERRA ++",
       "++ VERBRENNT DEN KETZER. TÖTET DEN MUTANTEN. SÄUBERT DEN UNREINEN ++"
+      "++ GEHE SANFT UND TRAGE EINE GROSSE WAFFE ++"
     ];
 
     const randomQuoteElement = document.getElementById('random-quote');
