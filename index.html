@@ -428,7 +428,7 @@
         posY = e.touches[0].clientY - startY;
         updateTransform();
       } else if (e.touches.length === 2 && initialPinchDistance) {
-        scale = Math.min(Math.max(initialScale * (getDistance(e.touches) / initialPinchDistance), 1), 5);
+        scale = Math.min(Math.max(initialScale * (getDistance(e.touches) / initialPinchDistance), 1), 10);
         if (scale === 1) { posX = 0; posY = 0; }
         updateTransform();
       }
